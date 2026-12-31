@@ -99,6 +99,17 @@ cd frontend
 npm run build
 ```
 
+## Panduan Deploy Produksi
+
+### 1. Backend (`backend/`) — Railway / Render
+- Arahkan root directory ke `backend/` (menggunakan `backend/Procfile`).
+- Hubungkan database PostgreSQL (Supabase / Neon / Railway) atau MySQL terkelola.
+- Atur environment variables: `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, `APP_URL`, `FRONTEND_URL` (URL Vercel), `DB_CONNECTION`, `DATABASE_URL` (atau `DB_HOST`/`DB_PORT`/`DB_DATABASE`/`DB_USERNAME`/`DB_PASSWORD`), serta `ADMIN_EMAIL` & `ADMIN_PASSWORD` untuk seeder moderator.
+
+### 2. Frontend (`frontend/`) — Vercel
+- Arahkan Root Directory ke `frontend/` (Build Command: `npm run build`, Output Directory: `dist`, sudah dilengkapi `frontend/vercel.json`).
+- Atur environment variable `VITE_API_URL` mengarah ke URL backend produksi.
+
 ## Status Milestone
 
 - [x] **M0** — Setup repo, struktur folder, `.gitignore`, `.env.example`, koneksi database MySQL, endpoint `/api/health`, kerangka frontend
