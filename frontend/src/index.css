@@ -43,6 +43,10 @@
   animation: logo-splash-ripple 2.6s ease-out infinite;
 }
 
+.animate-logo-splash-inner {
+  animation: logo-splash-ripple 2.6s ease-out 0.18s infinite;
+}
+
 @keyframes header-wave-drift {
   0%,
   100% {
