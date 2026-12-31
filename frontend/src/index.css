@@ -2,37 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
-@keyframes logo-float {
+@keyframes logo-drop {
   0%,
   100% {
-    transform: translateY(0px);
+    transform: translateY(-2px) scale(1, 1);
+  }
+  42% {
+    transform: translateY(3px) scale(0.96, 1.04);
+  }
+  52% {
+    transform: translateY(4px) scale(1.05, 0.94);
+  }
+  75% {
+    transform: translateY(-1px) scale(0.99, 1.01);
+  }
+}
+
+@keyframes logo-splash-ripple {
+  0%,
+  42% {
+    transform: scale(0.25);
+    opacity: 0;
   }
   50% {
-    transform: translateY(-2.5px);
+    transform: scale(0.45);
+    opacity: 0.9;
   }
-}
-
-@keyframes logo-ripple {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.75;
-  }
-  70% {
-    transform: scale(1.28);
-    opacity: 0;
-  }
+  92%,
   100% {
-    transform: scale(1.28);
+    transform: scale(1.45);
     opacity: 0;
   }
 }
 
-.animate-logo-float {
-  animation: logo-float 3.4s ease-in-out infinite;
+.animate-logo-drop {
+  animation: logo-drop 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
-.animate-logo-ripple {
-  animation: logo-ripple 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+.animate-logo-splash {
+  animation: logo-splash-ripple 2.6s ease-out infinite;
 }
 
 @keyframes header-wave-drift {

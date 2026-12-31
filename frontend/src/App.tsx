@@ -124,12 +124,12 @@ export default function App() {
             <div className="relative flex items-center justify-center w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0">
               <span
                 aria-hidden="true"
-                className="absolute inset-0.5 rounded-full border-2 border-white/85 animate-logo-ripple pointer-events-none"
+                className="absolute bottom-0 w-5 h-5 rounded-full border-2 border-white/95 bg-white/20 animate-logo-splash pointer-events-none"
               />
               <img
                 src="/logo-icon.png"
                 alt="Logo Ingatan Banjir Bekasi"
-                className="w-12 h-12 sm:w-[52px] sm:h-[52px] object-contain animate-logo-float drop-shadow-[0_2px_6px_rgba(15,76,92,0.28)] transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_12px_rgba(227,178,60,0.65)]"
+                className="w-12 h-12 sm:w-[52px] sm:h-[52px] object-contain animate-logo-drop drop-shadow-[0_2px_6px_rgba(15,76,92,0.28)] transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_12px_rgba(227,178,60,0.65)]"
               />
             </div>
             <div>
