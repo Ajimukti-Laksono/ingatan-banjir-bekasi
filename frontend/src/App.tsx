@@ -87,7 +87,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen lg:h-screen flex flex-col bg-slate-100">
-      <header className="relative overflow-hidden bg-gradient-to-r from-[#084C61] via-[#0F4C5C] to-[#0D6E7E] text-white shadow-md border-b-4 border-brand-gold shrink-0">
+      <header className="relative overflow-hidden bg-white text-slate-900 shadow-md border-b-4 border-brand-gold shrink-0">
         {/* Layered water waves matching the logo gradient */}
         <svg
           aria-hidden="true"
@@ -97,14 +97,14 @@ export default function App() {
         >
           <defs>
             <linearGradient id="headerWaveLight" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#6EC1E4" stopOpacity="0.22" />
-              <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#6EC1E4" stopOpacity="0.2" />
+              <stop offset="0%" stopColor="#6EC1E4" stopOpacity="0.45" />
+              <stop offset="50%" stopColor="#7DD3FC" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#6EC1E4" stopOpacity="0.45" />
             </linearGradient>
             <linearGradient id="headerWaveDeep" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#0077C8" stopOpacity="0.34" />
-              <stop offset="50%" stopColor="#0284C7" stopOpacity="0.38" />
-              <stop offset="100%" stopColor="#0B7285" stopOpacity="0.34" />
+              <stop offset="0%" stopColor="#0077C8" stopOpacity="0.55" />
+              <stop offset="50%" stopColor="#0284C7" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#0F4C5C" stopOpacity="0.55" />
             </linearGradient>
           </defs>
           <path
@@ -124,19 +124,19 @@ export default function App() {
             <div className="relative flex items-center justify-center w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0">
               <span
                 aria-hidden="true"
-                className="absolute bottom-0 w-9 h-2.5 rounded-full border-2 border-brand-gold/80 animate-logo-splash pointer-events-none"
+                className="absolute bottom-0 w-9 h-2.5 rounded-full border-2 border-brand-gold/90 animate-logo-splash pointer-events-none"
               />
               <img
                 src="/logo-icon.png"
                 alt="Logo Ingatan Banjir Bekasi"
-                className="w-12 h-12 sm:w-[52px] sm:h-[52px] object-contain animate-logo-drop drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)] transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_12px_rgba(227,178,60,0.65)]"
+                className="w-12 h-12 sm:w-[52px] sm:h-[52px] object-contain animate-logo-drop drop-shadow-[0_2px_6px_rgba(15,76,92,0.28)] transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_12px_rgba(227,178,60,0.65)]"
               />
             </div>
             <div>
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight">
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#FF5252] drop-shadow-[0_1px_1px_rgba(255,255,255,0.9)]">
                 Ingatan Banjir Bekasi
               </h1>
-              <p className="text-xs text-brand-gold-light">
+              <p className="text-xs font-medium text-[#0F4C5C]">
                 Peta arsip genangan warga Kota & Kabupaten Bekasi
               </p>
             </div>
@@ -145,14 +145,14 @@ export default function App() {
           <div className="flex items-center gap-2">
             <a
               href={getCsvExportUrl()}
-              className="hidden sm:inline-flex items-center rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 px-3 py-2 text-xs font-medium text-white transition-colors"
+              className="hidden sm:inline-flex items-center rounded-lg border border-brand-teal/25 bg-white/90 hover:bg-slate-100 px-3 py-2 text-xs font-semibold text-brand-teal shadow-xs transition-colors"
             >
               Unduh CSV
             </a>
             <button
               type="button"
               onClick={() => setShowAdminModal(true)}
-              className="inline-flex items-center rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 px-3 py-2 text-xs font-medium text-white transition-colors"
+              className="inline-flex items-center rounded-lg border border-brand-teal/25 bg-white/90 hover:bg-slate-100 px-3 py-2 text-xs font-semibold text-brand-teal shadow-xs transition-colors"
             >
               Moderator
             </button>
