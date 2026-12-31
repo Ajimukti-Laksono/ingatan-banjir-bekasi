@@ -1,108 +1,112 @@
 import { useEffect, useState } from 'react';
-
-interface HealthStatus {
-  status: string;
-  app?: string;
-  database?: string;
-  timestamp?: string;
-}
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+import FilterBar from './components/FilterBar';
+import FloodMap from './components/FloodMap';
+import ReportListPanel from './components/ReportListPanel';
+import { fetchReports } from './services/reportApi';
+import type { FloodReport, ReportFilters } from './types/report';
 
 export default function App() {
-  const [health, setHealth] = useState<HealthStatus | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [filters, setFilters] = useState<ReportFilters>({
+    hours: '24',
+    minDepth: 0,
+    status: 'active',
+    query: '',
+  });
+  const [reports, setReports] = useState<FloodReport[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
+  const [showReportNotice, setShowReportNotice] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${API_URL}/api/health`, { signal: controller.signal })
-      .then(async (res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        return (await res.json()) as HealthStatus;
-      })
-      .then((data) => {
-        setHealth(data);
-        setError(null);
-      })
-      .catch((err: Error) => {
-        if (err.name !== 'AbortError') {
-          setError(err.message);
-        }
-      })
-      .finally(() => setLoading(false));
+    setLoading(true);
 
-    return () => controller.abort();
-  }, []);
+    const timer = window.setTimeout(() => {
+      fetchReports(filters, controller.signal)
+        .then((data) => {
+          setReports(data);
+          setError(null);
+        })
+        .catch((err: Error) => {
+          if (err.name !== 'AbortError') {
+            setError(err.message);
+          }
+        })
+        .finally(() => setLoading(false));
+    }, 150);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [filters]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      <header className="bg-brand-teal text-white shadow-md border-b-4 border-brand-gold">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div className="min-h-screen lg:h-screen flex flex-col bg-slate-100">
+      <header className="bg-brand-teal text-white shadow-md border-b-4 border-brand-gold shrink-0">
+        <div className="max-w-[1600px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <div>
             <h1 className="text-lg sm:text-xl font-bold tracking-tight">
               Ingatan Banjir Bekasi
             </h1>
             <p className="text-xs text-brand-gold-light">
-              Arsip terbuka genangan berbasis laporan warga
+              Peta arsip genangan warga Kota & Kabupaten Bekasi
             </p>
           </div>
-          <span className="inline-flex items-center rounded-full bg-brand-gold px-3 py-1 text-xs font-semibold text-brand-teal-dark">
-            MVP · Milestone M0
-          </span>
+
+          <button
+            type="button"
+            onClick={() => setShowReportNotice((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-gold hover:bg-brand-gold-light px-3.5 py-2 text-xs sm:text-sm font-semibold text-brand-teal-dark shadow-sm transition-colors"
+          >
+            + Laporkan Genangan
+          </button>
         </div>
       </header>
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-10">
-        <section className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
-          <h2 className="text-base font-semibold text-slate-800">
-            Status Sistem & Koneksi Backend
-          </h2>
-          <p className="text-sm text-slate-600">
-            Kerangka awal frontend (React + Vite + Tailwind) dan backend
-            (Laravel + MySQL) siap dikembangkan ke tahap peta dan API laporan.
-          </p>
+      {showReportNotice && (
+        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900 flex items-center justify-between">
+          <span>
+            Form kirim laporan tanpa login + GPS & unggah foto akan diaktifkan
+            pada Milestone M3.
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowReportNotice(false)}
+            className="font-semibold underline ml-3"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
 
-          <div className="rounded-lg bg-slate-50 border border-slate-200 p-4 text-sm">
-            {loading && <p className="text-slate-500">Memeriksa koneksi API...</p>}
-            {!loading && error && (
-              <p className="text-amber-700">
-                Backend belum merespons ({error}). Jalankan server Laravel di{' '}
-                <code className="font-mono text-xs bg-slate-200 px-1.5 py-0.5 rounded">
-                  {API_URL}
-                </code>
-                .
-              </p>
-            )}
-            {!loading && health && (
-              <div className="space-y-1 text-slate-700">
-                <p>
-                  <span className="font-medium">API Status:</span>{' '}
-                  <span className="text-emerald-700 font-semibold">
-                    {health.status}
-                  </span>
-                </p>
-                {health.database && (
-                  <p>
-                    <span className="font-medium">Database:</span>{' '}
-                    <span className="text-emerald-700 font-semibold">
-                      {health.database}
-                    </span>
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
+      <FilterBar filters={filters} onChange={setFilters} />
 
-          <p className="text-xs text-slate-500">
-            Catatan: Platform ini adalah arsip komunitas dan bukan sistem
-            peringatan dini resmi. Untuk keadaan darurat hubungi layanan resmi
-            BMKG/BPBD Kota & Kabupaten Bekasi.
-          </p>
-        </section>
+      <main className="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex flex-col lg:flex-row gap-4 min-h-0">
+        <div className="flex-1 h-[420px] lg:h-full min-h-[380px]">
+          <FloodMap
+            reports={reports}
+            selectedReportId={selectedReportId}
+            onSelectReport={(report) => setSelectedReportId(report.id)}
+          />
+        </div>
+
+        <div className="w-full lg:w-[400px] xl:w-[430px] h-[440px] lg:h-full shrink-0">
+          <ReportListPanel
+            reports={reports}
+            loading={loading}
+            error={error}
+            selectedReportId={selectedReportId}
+            onSelectReport={(report) => setSelectedReportId(report.id)}
+          />
+        </div>
       </main>
+
+      <footer className="bg-white border-t border-slate-200 px-4 py-2 text-[11px] text-slate-500 text-center shrink-0">
+        Pengingat keselamatan: Jangan menerobos arus deras. Data ini adalah
+        arsip komunitas, bukan peringatan dini resmi (BMKG/BPBD).
+      </footer>
     </div>
   );
 }
