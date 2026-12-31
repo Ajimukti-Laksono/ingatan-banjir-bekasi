@@ -133,7 +133,7 @@ export default function App() {
               />
             </div>
             <div>
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#FF5252] drop-shadow-[0_1px_1px_rgba(255,255,255,0.9)]">
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-brand-gold drop-shadow-[0_1px_1px_rgba(9,52,64,0.22)]">
                 Ingatan Banjir Bekasi
               </h1>
               <p className="text-xs font-medium text-[#0F4C5C]">
