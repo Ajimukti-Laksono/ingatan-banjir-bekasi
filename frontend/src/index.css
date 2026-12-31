@@ -42,3 +42,21 @@
 .animate-logo-splash {
   animation: logo-splash-ripple 2.6s ease-out infinite;
 }
+
+@keyframes header-wave-drift {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(-18px);
+  }
+}
+
+.animate-header-wave {
+  animation: header-wave-drift 8s ease-in-out infinite;
+}
+
+.animate-header-wave-reverse {
+  animation: header-wave-drift 11s ease-in-out infinite reverse;
+}

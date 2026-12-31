@@ -87,8 +87,39 @@ export default function App() {
 
   return (
     <div className="min-h-screen lg:h-screen flex flex-col bg-slate-100">
-      <header className="bg-brand-teal text-white shadow-md border-b-4 border-brand-gold shrink-0">
-        <div className="max-w-[1600px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <header className="relative overflow-hidden bg-gradient-to-r from-[#084C61] via-[#0F4C5C] to-[#0D6E7E] text-white shadow-md border-b-4 border-brand-gold shrink-0">
+        {/* Layered water waves matching the logo gradient */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 120"
+          preserveAspectRatio="none"
+          className="absolute inset-x-0 bottom-0 w-[108%] -left-[4%] h-14 sm:h-16 pointer-events-none select-none"
+        >
+          <defs>
+            <linearGradient id="headerWaveLight" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#6EC1E4" stopOpacity="0.22" />
+              <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#6EC1E4" stopOpacity="0.2" />
+            </linearGradient>
+            <linearGradient id="headerWaveDeep" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#0077C8" stopOpacity="0.34" />
+              <stop offset="50%" stopColor="#0284C7" stopOpacity="0.38" />
+              <stop offset="100%" stopColor="#0B7285" stopOpacity="0.34" />
+            </linearGradient>
+          </defs>
+          <path
+            className="animate-header-wave-reverse"
+            fill="url(#headerWaveLight)"
+            d="M0,44 C180,82 360,12 540,48 C720,84 900,16 1080,46 C1260,76 1350,34 1440,48 L1440,120 L0,120 Z"
+          />
+          <path
+            className="animate-header-wave"
+            fill="url(#headerWaveDeep)"
+            d="M0,66 C200,28 400,96 600,62 C800,28 1000,92 1200,58 C1320,38 1390,64 1440,70 L1440,120 L0,120 Z"
+          />
+        </svg>
+
+        <div className="relative z-10 max-w-[1600px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <div className="group flex items-center gap-3">
             <div className="relative flex items-center justify-center w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0">
               <span
