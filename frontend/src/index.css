@@ -64,3 +64,9 @@
 .animate-header-wave-reverse {
   animation: header-wave-drift 11s ease-in-out infinite reverse;
 }
+
+.title-navy-outline {
+  -webkit-text-stroke: 2.5px #0a2540;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 4px rgba(10, 37, 64, 0.2);
+}
