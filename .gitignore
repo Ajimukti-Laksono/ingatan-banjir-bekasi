@@ -70,6 +70,17 @@ web_modules/
 .env.*
 !.env.example
 
+# Laravel / PHP
+vendor/
+backend/.phpunit.result.cache
+backend/public/hot
+backend/public/storage
+backend/storage/*.key
+
+# OS
+.DS_Store
+Thumbs.db
+
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache
