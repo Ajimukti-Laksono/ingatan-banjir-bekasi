@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import AdminDashboardModal from './components/AdminDashboardModal';
 import FilterBar from './components/FilterBar';
 import FloodMap from './components/FloodMap';
 import ReportDetailModal from './components/ReportDetailModal';
 import ReportFormModal from './components/ReportFormModal';
 import ReportListPanel from './components/ReportListPanel';
+import WeatherWidget from './components/WeatherWidget';
+import { getCsvExportUrl } from './services/adminApi';
 import { fetchReportDetail, fetchReports } from './services/reportApi';
 import type { FloodReport, ReportFilters } from './types/report';
 
@@ -20,7 +23,13 @@ export default function App() {
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
   const [detailReport, setDetailReport] = useState<FloodReport | null>(null);
   const [showReportModal, setShowReportModal] = useState(false);
+  const [showAdminModal, setShowAdminModal] = useState(false);
+  const [refreshTick, setRefreshTick] = useState(0);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
+
+  const triggerRefresh = useCallback(() => {
+    setRefreshTick((t) => t + 1);
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -74,7 +83,7 @@ export default function App() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [filters]);
+  }, [filters, refreshTick]);
 
   return (
     <div className="min-h-screen lg:h-screen flex flex-col bg-slate-100">
@@ -89,13 +98,28 @@ export default function App() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowReportModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-gold hover:bg-brand-gold-light px-3.5 py-2 text-xs sm:text-sm font-semibold text-brand-teal-dark shadow-sm transition-colors"
-          >
-            + Laporkan Genangan
-          </button>
+          <div className="flex items-center gap-2">
+            <a
+              href={getCsvExportUrl()}
+              className="hidden sm:inline-flex items-center rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 px-3 py-2 text-xs font-medium text-white transition-colors"
+            >
+              Unduh CSV
+            </a>
+            <button
+              type="button"
+              onClick={() => setShowAdminModal(true)}
+              className="inline-flex items-center rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 px-3 py-2 text-xs font-medium text-white transition-colors"
+            >
+              Moderator
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowReportModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-gold hover:bg-brand-gold-light px-3.5 py-2 text-xs sm:text-sm font-semibold text-brand-teal-dark shadow-sm transition-colors"
+            >
+              + Laporkan Genangan
+            </button>
+          </div>
         </div>
       </header>
 
@@ -124,15 +148,18 @@ export default function App() {
           />
         </div>
 
-        <div className="w-full lg:w-[400px] xl:w-[430px] h-[440px] lg:h-full shrink-0">
-          <ReportListPanel
-            reports={reports}
-            loading={loading}
-            error={error}
-            selectedReportId={selectedReportId}
-            onSelectReport={(report) => setSelectedReportId(report.id)}
-            onOpenDetail={openReportDetail}
-          />
+        <div className="w-full lg:w-[400px] xl:w-[430px] h-[520px] lg:h-full shrink-0 flex flex-col gap-3 min-h-0">
+          <WeatherWidget />
+          <div className="flex-1 min-h-0">
+            <ReportListPanel
+              reports={reports}
+              loading={loading}
+              error={error}
+              selectedReportId={selectedReportId}
+              onSelectReport={(report) => setSelectedReportId(report.id)}
+              onOpenDetail={openReportDetail}
+            />
+          </div>
         </div>
       </main>
 
@@ -165,6 +192,13 @@ export default function App() {
               prev.map((item) => (item.id === updated.id ? updated : item)),
             );
           }}
+        />
+      )}
+
+      {showAdminModal && (
+        <AdminDashboardModal
+          onClose={() => setShowAdminModal(false)}
+          onChanged={triggerRefresh}
         />
       )}
     </div>

@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\AdminController;
+use App\Http\Controllers\Api\ExportController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SpotController;
+use App\Http\Middleware\AdminAuthMiddleware;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -34,3 +37,12 @@ Route::post('/reports/{report}/recede', [ReportController::class, 'recede']);
 
 Route::get('/spots', [SpotController::class, 'index']);
 Route::get('/spots/{spot}', [SpotController::class, 'show']);
+
+Route::get('/export.csv', [ExportController::class, 'csv']);
+
+Route::post('/admin/login', [AdminController::class, 'login']);
+Route::middleware(AdminAuthMiddleware::class)->group(function () {
+    Route::post('/admin/logout', [AdminController::class, 'logout']);
+    Route::get('/admin/reports', [AdminController::class, 'reports']);
+    Route::patch('/admin/reports/{report}', [AdminController::class, 'moderate']);
+});

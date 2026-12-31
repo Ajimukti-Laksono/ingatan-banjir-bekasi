@@ -53,5 +53,5 @@ Aplikasi frontend berjalan di `http://localhost:5173`.
 - [x] **M2** — Peta & daftar laporan (Leaflet + OpenStreetMap, marker berwarna menurut ketinggian, legenda, filter waktu/ketinggian/status/pencarian, panel daftar, popup detail)
 - [x] **M3** — Form laporan tanpa login (GPS + pin bisa digeser, ketinggian & kondisi jalan, upload foto maks 3 dengan kompresi klien & hapus EXIF)
 - [x] **M4** — Pengelompokan titik (radius 75 m), halaman/modal detail titik dengan linimasa & statistik, konfirmasi warga (*"Saya juga melihat ini"*), tandai sudah surut + hitung durasi genangan
-- [ ] **M5** — Dashboard admin, ekspor CSV, API publik, widget cuaca Open-Meteo
+- [x] **M5** — Dashboard admin/moderator (login, verifikasi/sembunyikan/hapus), ekspor CSV (`/api/export.csv`), API publik baca-saja, widget prakiraan hujan Open-Meteo dengan disclaimer
 - [ ] **M6** — Uji mobile, Lighthouse, unit test, CI, deploy produksi
