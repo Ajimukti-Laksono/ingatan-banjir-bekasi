@@ -29,9 +29,13 @@ composer install
 cp .env.example .env
 php artisan key:generate
 php artisan migrate
+php artisan db:seed
 php artisan serve
 ```
-Server backend berjalan di `http://localhost:8000` dengan endpoint cek kesehatan di `GET /api/health`.
+Server backend berjalan di `http://localhost:8000`:
+- `GET /api/health` — cek status server & koneksi database
+- `GET /api/reports?hours=24&min_depth=30` — daftar laporan genangan aktif
+- `POST /api/reports` — kirim laporan genangan baru (tervalidasi & rate-limited)
 
 ### 3. Frontend (React + Vite)
 ```bash
@@ -45,7 +49,7 @@ Aplikasi frontend berjalan di `http://localhost:5173`.
 ## Status Milestone
 
 - [x] **M0** — Setup repo, struktur folder, `.gitignore`, `.env.example`, koneksi database MySQL, endpoint `/api/health`, kerangka frontend
-- [ ] **M1** — Database & API dasar (`reports`, `report_photos`, `spots`, `confirmations`, `users`)
+- [x] **M1** — Database & API dasar (`spots`, `reports`, `report_photos`, `confirmations`, `users`), `GET/POST /api/reports` dengan validasi & rate limit, seeder 8 titik Bekasi
 - [ ] **M2** — Peta & daftar laporan (Leaflet, filter, popup detail)
 - [ ] **M3** — Form laporan genangan tanpa login + kompresi foto
 - [ ] **M4** — Pengelompokan titik (radius 75 m), riwayat, konfirmasi warga, tandai surut
