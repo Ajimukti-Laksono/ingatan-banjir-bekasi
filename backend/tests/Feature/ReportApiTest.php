@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\Report;
 use Database\Seeders\BekasiFloodSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ReportApiTest extends TestCase
@@ -104,5 +106,55 @@ class ReportApiTest extends TestCase
         }
 
         $this->postJson('/api/reports', $payload)->assertStatus(429);
+    }
+
+    public function test_post_reports_accepts_up_to_3_photos_and_strips_exif(): void
+    {
+        Storage::fake('public');
+
+        // Minimal valid 1x1 PNG binary
+        $pngBinary = base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+        );
+
+        $photo1 = UploadedFile::fake()->createWithContent('genangan1.png', $pngBinary);
+        $photo2 = UploadedFile::fake()->createWithContent('genangan2.png', $pngBinary);
+
+        $response = $this->post('/api/reports', [
+            'latitude' => -6.25,
+            'longitude' => 106.99,
+            'depth_category' => 'calf',
+            'road_condition' => 'passable_motorcycle',
+            'photos' => [$photo1, $photo2],
+        ], ['Accept' => 'application/json']);
+
+        $response->assertStatus(201)
+            ->assertJsonCount(2, 'data.photos');
+
+        $this->assertCount(2, Storage::disk('public')->files('reports'));
+    }
+
+    public function test_post_reports_rejects_more_than_3_photos(): void
+    {
+        Storage::fake('public');
+        $pngBinary = base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+        );
+
+        $photos = [];
+        for ($i = 0; $i < 4; $i++) {
+            $photos[] = UploadedFile::fake()->createWithContent("p{$i}.png", $pngBinary);
+        }
+
+        $response = $this->post('/api/reports', [
+            'latitude' => -6.25,
+            'longitude' => 106.99,
+            'depth_category' => 'calf',
+            'road_condition' => 'passable_motorcycle',
+            'photos' => $photos,
+        ], ['Accept' => 'application/json']);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['photos']);
     }
 }

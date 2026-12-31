@@ -51,7 +51,7 @@ Aplikasi frontend berjalan di `http://localhost:5173`.
 - [x] **M0** — Setup repo, struktur folder, `.gitignore`, `.env.example`, koneksi database MySQL, endpoint `/api/health`, kerangka frontend
 - [x] **M1** — Database & API dasar (`spots`, `reports`, `report_photos`, `confirmations`, `users`), `GET/POST /api/reports` dengan validasi & rate limit, seeder 8 titik Bekasi
 - [x] **M2** — Peta & daftar laporan (Leaflet + OpenStreetMap, marker berwarna menurut ketinggian, legenda, filter waktu/ketinggian/status/pencarian, panel daftar, popup detail)
-- [ ] **M3** — Form laporan genangan tanpa login + kompresi foto
+- [x] **M3** — Form laporan tanpa login (GPS + pin bisa digeser, ketinggian & kondisi jalan, upload foto maks 3 dengan kompresi klien & hapus EXIF)
 - [ ] **M4** — Pengelompokan titik (radius 75 m), riwayat, konfirmasi warga, tandai surut
 - [ ] **M5** — Dashboard admin, ekspor CSV, API publik, widget cuaca Open-Meteo
 - [ ] **M6** — Uji mobile, Lighthouse, unit test, CI, deploy produksi

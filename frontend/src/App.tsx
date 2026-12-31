@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import FilterBar from './components/FilterBar';
 import FloodMap from './components/FloodMap';
+import ReportFormModal from './components/ReportFormModal';
 import ReportListPanel from './components/ReportListPanel';
 import { fetchReports } from './services/reportApi';
 import type { FloodReport, ReportFilters } from './types/report';
@@ -16,7 +17,8 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
-  const [showReportNotice, setShowReportNotice] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [successBanner, setSuccessBanner] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -57,7 +59,7 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => setShowReportNotice((prev) => !prev)}
+            onClick={() => setShowReportModal(true)}
             className="inline-flex items-center gap-1.5 rounded-lg bg-brand-gold hover:bg-brand-gold-light px-3.5 py-2 text-xs sm:text-sm font-semibold text-brand-teal-dark shadow-sm transition-colors"
           >
             + Laporkan Genangan
@@ -65,15 +67,12 @@ export default function App() {
         </div>
       </header>
 
-      {showReportNotice && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900 flex items-center justify-between">
-          <span>
-            Form kirim laporan tanpa login + GPS & unggah foto akan diaktifkan
-            pada Milestone M3.
-          </span>
+      {successBanner && (
+        <div className="bg-emerald-50 border-b border-emerald-200 px-4 py-2 text-xs text-emerald-900 flex items-center justify-between">
+          <span>{successBanner}</span>
           <button
             type="button"
-            onClick={() => setShowReportNotice(false)}
+            onClick={() => setSuccessBanner(null)}
             className="font-semibold underline ml-3"
           >
             Tutup
@@ -107,6 +106,20 @@ export default function App() {
         Pengingat keselamatan: Jangan menerobos arus deras. Data ini adalah
         arsip komunitas, bukan peringatan dini resmi (BMKG/BPBD).
       </footer>
+
+      {showReportModal && (
+        <ReportFormModal
+          onClose={() => setShowReportModal(false)}
+          onCreated={(created) => {
+            setShowReportModal(false);
+            setReports((prev) => [created, ...prev]);
+            setSelectedReportId(created.id);
+            setSuccessBanner(
+              'Laporan berhasil dikirim dan langsung tampil di peta dengan label "Belum terverifikasi".',
+            );
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -118,7 +118,12 @@ export default function ReportListPanel({
                   >
                     {verification.label}
                   </span>
-                  <span>{report.confirmations_count} konfirmasi warga</span>
+                  <div className="flex items-center gap-2">
+                    {report.photos && report.photos.length > 0 && (
+                      <span>📷 {report.photos.length}</span>
+                    )}
+                    <span>{report.confirmations_count} konfirmasi warga</span>
+                  </div>
                 </div>
               </button>
             );

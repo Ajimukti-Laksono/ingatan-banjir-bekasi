@@ -111,6 +111,26 @@ export default function FloodMap({
                     </p>
                   )}
 
+                  {report.photos && report.photos.length > 0 && (
+                    <div className="grid grid-cols-3 gap-1 pt-1">
+                      {report.photos.map((photo) => (
+                        <a
+                          key={photo.id}
+                          href={photo.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="block rounded overflow-hidden border border-slate-200 aspect-square"
+                        >
+                          <img
+                            src={photo.url}
+                            alt="Foto genangan"
+                            className="w-full h-full object-cover"
+                          />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+
                   <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-500">
                     <span
                       className={`px-1.5 py-0.5 rounded border ${verification.badgeClass}`}

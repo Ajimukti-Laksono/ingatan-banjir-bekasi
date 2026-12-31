@@ -24,6 +24,8 @@ class StoreReportRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'reporter_name' => ['nullable', 'string', 'max:100'],
             'reported_at' => ['nullable', 'date', 'before_or_equal:now'],
+            'photos' => ['nullable', 'array', 'max:3'],
+            'photos.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];
     }
 
@@ -41,6 +43,10 @@ class StoreReportRequest extends FormRequest
             'description.max' => 'Keterangan maksimal 1000 karakter.',
             'reporter_name.max' => 'Nama pelapor maksimal 100 karakter.',
             'reported_at.before_or_equal' => 'Waktu kejadian tidak boleh di masa depan.',
+            'photos.max' => 'Maksimal 3 foto per laporan.',
+            'photos.*.image' => 'File harus berupa gambar yang valid.',
+            'photos.*.mimes' => 'Format foto harus JPG, PNG, atau WebP.',
+            'photos.*.max' => 'Ukuran setiap foto maksimal 5 MB.',
         ];
     }
 }

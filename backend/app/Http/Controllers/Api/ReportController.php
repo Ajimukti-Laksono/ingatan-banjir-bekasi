@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreReportRequest;
 use App\Models\Report;
+use App\Services\ImageSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
@@ -57,7 +59,7 @@ class ReportController extends Controller
         ]);
     }
 
-    public function store(StoreReportRequest $request): JsonResponse
+    public function store(StoreReportRequest $request, ImageSanitizer $sanitizer): JsonResponse
     {
         $validated = $request->validated();
 
@@ -65,20 +67,34 @@ class ReportController extends Controller
             ? trim(strip_tags($value)) ?: null
             : null;
 
-        $report = Report::create([
-            'latitude' => $validated['latitude'],
-            'longitude' => $validated['longitude'],
-            'address_label' => $sanitize($validated['address_label'] ?? null),
-            'depth_category' => $validated['depth_category'],
-            'depth_cm_estimate' => Report::estimateDepthCm($validated['depth_category']),
-            'road_condition' => $validated['road_condition'],
-            'description' => $sanitize($validated['description'] ?? null),
-            'reporter_name' => $sanitize($validated['reporter_name'] ?? null),
-            'status' => 'active',
-            'verification' => 'unverified',
-            'confirmations_count' => 0,
-            'reported_at' => $validated['reported_at'] ?? now(),
-        ]);
+        $report = DB::transaction(function () use ($request, $validated, $sanitize, $sanitizer) {
+            $report = Report::create([
+                'latitude' => $validated['latitude'],
+                'longitude' => $validated['longitude'],
+                'address_label' => $sanitize($validated['address_label'] ?? null),
+                'depth_category' => $validated['depth_category'],
+                'depth_cm_estimate' => Report::estimateDepthCm($validated['depth_category']),
+                'road_condition' => $validated['road_condition'],
+                'description' => $sanitize($validated['description'] ?? null),
+                'reporter_name' => $sanitize($validated['reporter_name'] ?? null),
+                'status' => 'active',
+                'verification' => 'unverified',
+                'confirmations_count' => 0,
+                'reported_at' => $validated['reported_at'] ?? now(),
+            ]);
+
+            foreach ($request->file('photos', []) as $photoFile) {
+                $stored = $sanitizer->storeWithoutExif($photoFile);
+                $report->photos()->create([
+                    'url' => $stored['url'],
+                    'width' => $stored['width'],
+                    'height' => $stored['height'],
+                    'created_at' => now(),
+                ]);
+            }
+
+            return $report;
+        });
 
         return response()->json([
             'message' => 'Laporan genangan berhasil dikirim.',
