@@ -20,20 +20,17 @@
 
 @keyframes logo-splash-ripple {
   0%,
-  36% {
-    transform: translateY(-4px) scale(0.4);
+  42% {
+    transform: scale(0.25);
     opacity: 0;
   }
-  48% {
-    transform: translateY(0px) scale(0.95);
-    opacity: 0.95;
+  50% {
+    transform: scale(0.45);
+    opacity: 0.85;
   }
-  78% {
-    transform: translateY(7px) scale(1.05, 0.9);
-    opacity: 0.75;
-  }
+  92%,
   100% {
-    transform: translateY(11px) scale(1.15, 0.75);
+    transform: scale(1.45);
     opacity: 0;
   }
 }
