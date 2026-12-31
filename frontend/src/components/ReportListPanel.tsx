@@ -1,3 +1,4 @@
+import { buildDirectionsUrl, type GeocodedPlace } from '../services/geocodeApi';
 import type { FloodReport } from '../types/report';
 import {
   DEPTH_META,
@@ -11,6 +12,9 @@ interface ReportListPanelProps {
   loading: boolean;
   error: string | null;
   selectedReportId: string | null;
+  searchQuery: string;
+  searchedPlace: GeocodedPlace | null;
+  userLocation: [number, number] | null;
   onSelectReport: (report: FloodReport) => void;
   onOpenDetail: (report: FloodReport) => void;
 }
@@ -20,6 +24,9 @@ export default function ReportListPanel({
   loading,
   error,
   selectedReportId,
+  searchQuery,
+  searchedPlace,
+  userLocation,
   onSelectReport,
   onOpenDetail,
 }: ReportListPanelProps) {
@@ -53,8 +60,39 @@ export default function ReportListPanel({
         )}
 
         {!loading && !error && reports.length === 0 && (
-          <div className="p-6 text-center text-xs text-slate-500">
-            Tidak ada laporan yang cocok dengan filter saat ini.
+          <div className="p-4 m-3 rounded-xl border border-emerald-200 bg-emerald-50/70 space-y-2 text-xs">
+            {searchQuery.trim() !== '' ? (
+              <>
+                <span className="inline-block px-2 py-0.5 rounded-full border bg-emerald-100 text-emerald-800 border-emerald-200 font-semibold">
+                  Wilayah / Jalan Aman dari Laporan Banjir
+                </span>
+                <p className="font-semibold text-slate-900">
+                  {searchedPlace ? searchedPlace.displayName : searchQuery}
+                </p>
+                <p className="text-slate-600">
+                  Tidak ada laporan genangan aktif yang terdeteksi untuk pencarian
+                  ini. Tetap perhatikan kondisi jalan di lapangan.
+                </p>
+                {searchedPlace && (
+                  <a
+                    href={buildDirectionsUrl(
+                      searchedPlace.lat,
+                      searchedPlace.lon,
+                      userLocation,
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-block rounded-lg bg-brand-teal hover:bg-brand-teal-dark text-white font-semibold px-3 py-1.5 transition-colors"
+                  >
+                    Buka Arah Jalan
+                  </a>
+                )}
+              </>
+            ) : (
+              <p className="text-center text-slate-500">
+                Tidak ada laporan yang cocok dengan filter saat ini.
+              </p>
+            )}
           </div>
         )}
 

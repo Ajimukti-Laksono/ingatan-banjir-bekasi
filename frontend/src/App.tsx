@@ -7,6 +7,10 @@ import ReportFormModal from './components/ReportFormModal';
 import ReportListPanel from './components/ReportListPanel';
 import WeatherWidget from './components/WeatherWidget';
 import { getCsvExportUrl } from './services/adminApi';
+import {
+  searchBekasiLocation,
+  type GeocodedPlace,
+} from './services/geocodeApi';
 import { fetchReportDetail, fetchReports } from './services/reportApi';
 import type { FloodReport, ReportFilters } from './types/report';
 
@@ -21,6 +25,10 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [focusTarget, setFocusTarget] = useState<[number, number] | null>(null);
+  const [locatingUser, setLocatingUser] = useState(false);
+  const [searchedPlace, setSearchedPlace] = useState<GeocodedPlace | null>(null);
   const [detailReport, setDetailReport] = useState<FloodReport | null>(null);
   const [showReportModal, setShowReportModal] = useState(false);
   const [showAdminModal, setShowAdminModal] = useState(false);
@@ -45,6 +53,60 @@ export default function App() {
         });
     }
   }, []);
+
+  const handleLocateUser = useCallback(() => {
+    if (!navigator.geolocation) return;
+    setLocatingUser(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords: [number, number] = [
+          pos.coords.latitude,
+          pos.coords.longitude,
+        ];
+        setUserLocation(coords);
+        setFocusTarget(coords);
+        setLocatingUser(false);
+      },
+      () => {
+        setLocatingUser(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  }, []);
+
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setUserLocation([pos.coords.latitude, pos.coords.longitude]);
+        },
+        () => {
+          // Ignore silent initial geolocation rejection
+        },
+        { timeout: 6000 },
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    const query = filters.query.trim();
+    if (loading || reports.length > 0 || query.length < 3) {
+      setSearchedPlace(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      searchBekasiLocation(query, controller.signal)
+        .then((place) => setSearchedPlace(place))
+        .catch(() => setSearchedPlace(null));
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [loading, reports.length, filters.query]);
 
   const openReportDetail = (report: FloodReport) => {
     setSelectedReportId(report.id);
@@ -191,6 +253,11 @@ export default function App() {
           <FloodMap
             reports={reports}
             selectedReportId={selectedReportId}
+            userLocation={userLocation}
+            focusTarget={focusTarget}
+            locatingUser={locatingUser}
+            searchedPlace={searchedPlace}
+            onLocateUser={handleLocateUser}
             onSelectReport={(report) => setSelectedReportId(report.id)}
             onOpenDetail={openReportDetail}
           />
@@ -204,6 +271,9 @@ export default function App() {
               loading={loading}
               error={error}
               selectedReportId={selectedReportId}
+              searchQuery={filters.query}
+              searchedPlace={searchedPlace}
+              userLocation={userLocation}
               onSelectReport={(report) => setSelectedReportId(report.id)}
               onOpenDetail={openReportDetail}
             />

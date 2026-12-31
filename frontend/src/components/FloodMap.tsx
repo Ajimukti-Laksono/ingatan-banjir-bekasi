@@ -2,10 +2,16 @@ import { useEffect } from 'react';
 import {
   CircleMarker,
   MapContainer,
+  Polyline,
   Popup,
   TileLayer,
   useMap,
 } from 'react-leaflet';
+import {
+  buildDirectionsUrl,
+  haversineKm,
+  type GeocodedPlace,
+} from '../services/geocodeApi';
 import type { FloodReport } from '../types/report';
 import {
   DEPTH_META,
@@ -20,14 +26,23 @@ const BEKASI_CENTER: [number, number] = [-6.255, 107.015];
 interface FloodMapProps {
   reports: FloodReport[];
   selectedReportId: string | null;
+  userLocation: [number, number] | null;
+  focusTarget: [number, number] | null;
+  locatingUser: boolean;
+  searchedPlace: GeocodedPlace | null;
+  onLocateUser: () => void;
   onSelectReport: (report: FloodReport) => void;
   onOpenDetail: (report: FloodReport) => void;
 }
 
 function MapFocusHandler({
   selectedReport,
+  focusTarget,
+  searchedPlace,
 }: {
   selectedReport: FloodReport | undefined;
+  focusTarget: [number, number] | null;
+  searchedPlace: GeocodedPlace | null;
 }) {
   const map = useMap();
 
@@ -39,12 +54,29 @@ function MapFocusHandler({
     }
   }, [map, selectedReport]);
 
+  useEffect(() => {
+    if (focusTarget) {
+      map.flyTo(focusTarget, 15, { duration: 0.6 });
+    }
+  }, [map, focusTarget]);
+
+  useEffect(() => {
+    if (searchedPlace) {
+      map.flyTo([searchedPlace.lat, searchedPlace.lon], 15, { duration: 0.6 });
+    }
+  }, [map, searchedPlace]);
+
   return null;
 }
 
 export default function FloodMap({
   reports,
   selectedReportId,
+  userLocation,
+  focusTarget,
+  locatingUser,
+  searchedPlace,
+  onLocateUser,
   onSelectReport,
   onOpenDetail,
 }: FloodMapProps) {
@@ -63,7 +95,104 @@ export default function FloodMap({
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
-        <MapFocusHandler selectedReport={selectedReport} />
+        <MapFocusHandler
+          selectedReport={selectedReport}
+          focusTarget={focusTarget}
+          searchedPlace={searchedPlace}
+        />
+
+        {userLocation && (
+          <>
+            <CircleMarker
+              center={userLocation}
+              radius={16}
+              pathOptions={{
+                color: '#2563EB',
+                weight: 1,
+                fillColor: '#3B82F6',
+                fillOpacity: 0.18,
+              }}
+            />
+            <CircleMarker
+              center={userLocation}
+              radius={7}
+              pathOptions={{
+                color: '#ffffff',
+                weight: 2.5,
+                fillColor: '#2563EB',
+                fillOpacity: 1,
+              }}
+            >
+              <Popup>
+                <div className="text-xs font-semibold text-slate-800">
+                  Lokasi Anda saat ini
+                </div>
+              </Popup>
+            </CircleMarker>
+          </>
+        )}
+
+        {searchedPlace && reports.length === 0 && (
+          <>
+            {userLocation && (
+              <Polyline
+                positions={[
+                  userLocation,
+                  [searchedPlace.lat, searchedPlace.lon],
+                ]}
+                pathOptions={{
+                  color: '#0F4C5C',
+                  weight: 3,
+                  dashArray: '6, 8',
+                  opacity: 0.85,
+                }}
+              />
+            )}
+            <CircleMarker
+              center={[searchedPlace.lat, searchedPlace.lon]}
+              radius={11}
+              pathOptions={{
+                color: '#ffffff',
+                weight: 2.5,
+                fillColor: '#10B981',
+                fillOpacity: 0.95,
+              }}
+            >
+              <Popup minWidth={230} maxWidth={290}>
+                <div className="space-y-2 text-xs text-slate-700 py-0.5">
+                  <span className="inline-block px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200 font-semibold">
+                    Aman dari laporan banjir
+                  </span>
+                  <div className="font-semibold text-slate-900 leading-snug">
+                    {searchedPlace.displayName}
+                  </div>
+                  <p className="text-slate-600">
+                    Tidak ada laporan genangan aktif di area ini.
+                    {userLocation &&
+                      ` Jarak ±${haversineKm(
+                        userLocation[0],
+                        userLocation[1],
+                        searchedPlace.lat,
+                        searchedPlace.lon,
+                      ).toFixed(1)} km dari lokasi Anda.`}
+                  </p>
+                  <a
+                    href={buildDirectionsUrl(
+                      searchedPlace.lat,
+                      searchedPlace.lon,
+                      userLocation,
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block text-center rounded-md bg-brand-teal hover:bg-brand-teal-dark text-white text-xs font-semibold py-1.5 px-2.5 transition-colors"
+                  >
+                    Buka Arah Jalan
+                  </a>
+                </div>
+              </Popup>
+            </CircleMarker>
+          </>
+        )}
 
         {reports.map((report) => {
           const depth = DEPTH_META[report.depth_category];
@@ -162,6 +291,17 @@ export default function FloodMap({
           );
         })}
       </MapContainer>
+
+      <div className="absolute top-3 right-3 z-[400] pointer-events-auto">
+        <button
+          type="button"
+          onClick={onLocateUser}
+          disabled={locatingUser}
+          className="rounded-lg bg-white/95 hover:bg-white border border-slate-300 shadow-md px-3 py-1.5 text-xs font-semibold text-brand-teal transition-colors disabled:opacity-60"
+        >
+          {locatingUser ? 'Mencari GPS...' : 'Lokasi Saya'}
+        </button>
+      </div>
 
       <div className="absolute bottom-3 left-3 z-[400] pointer-events-auto">
         <DepthLegend />
