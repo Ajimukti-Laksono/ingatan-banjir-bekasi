@@ -124,7 +124,7 @@ export default function App() {
             <div className="relative flex items-center justify-center w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0">
               <span
                 aria-hidden="true"
-                className="absolute bottom-0 w-9 h-2.5 rounded-full border-2 border-brand-gold/90 animate-logo-splash pointer-events-none"
+                className="absolute -bottom-1 w-7 h-7 rounded-full border-2 border-white/95 bg-white/15 animate-logo-splash pointer-events-none"
               />
               <img
                 src="/logo-icon.png"
