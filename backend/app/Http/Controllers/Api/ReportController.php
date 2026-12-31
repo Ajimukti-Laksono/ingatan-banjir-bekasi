@@ -17,7 +17,10 @@ class ReportController extends Controller
     public function index(Request $request): JsonResponse
     {
         $query = Report::query()
-            ->with(['spot:id,name,latitude,longitude,total_reports,max_depth_cm', 'photos:id,report_id,url,width,height'])
+            ->with([
+                'spot:id,name,latitude,longitude,total_reports,max_depth_cm',
+                'photos:id,report_id,url,width,height,authenticity_status,authenticity_note',
+            ])
             ->where('status', '!=', 'hidden');
 
         $status = $request->query('status');
@@ -96,6 +99,8 @@ class ReportController extends Controller
                     'url' => $stored['url'],
                     'width' => $stored['width'],
                     'height' => $stored['height'],
+                    'authenticity_status' => $stored['authenticity_status'],
+                    'authenticity_note' => $stored['authenticity_note'],
                     'created_at' => now(),
                 ]);
             }
@@ -202,6 +207,8 @@ class ReportController extends Controller
                     'url' => $stored['url'],
                     'width' => $stored['width'],
                     'height' => $stored['height'],
+                    'authenticity_status' => $stored['authenticity_status'],
+                    'authenticity_note' => $stored['authenticity_note'],
                     'created_at' => now(),
                 ]);
             }
@@ -213,6 +220,46 @@ class ReportController extends Controller
             'message' => 'Status genangan diperbarui menjadi sudah surut.',
             'data' => $this->appendDuration($report),
         ]);
+    }
+
+    public function addPhoto(Request $request, Report $report, ImageSanitizer $sanitizer): JsonResponse
+    {
+        if ($report->status === 'hidden') {
+            return response()->json(['message' => 'Laporan tidak ditemukan.'], 404);
+        }
+
+        if ($report->photos()->count() >= 3) {
+            return response()->json([
+                'message' => 'Maksimal 3 bukti foto per laporan sudah tercapai.',
+            ], 422);
+        }
+
+        $request->validate([
+            'photo' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'photo.required' => 'File foto wajib dipilih.',
+            'photo.image' => 'File harus berupa gambar yang valid.',
+            'photo.mimes' => 'Format foto harus JPG, PNG, atau WebP.',
+            'photo.max' => 'Ukuran foto maksimal 5 MB.',
+        ]);
+
+        $stored = $sanitizer->storeWithoutExif($request->file('photo'));
+        $photo = $report->photos()->create([
+            'url' => $stored['url'],
+            'width' => $stored['width'],
+            'height' => $stored['height'],
+            'authenticity_status' => $stored['authenticity_status'],
+            'authenticity_note' => $stored['authenticity_note'],
+            'created_at' => now(),
+        ]);
+
+        $report->load(['spot', 'photos']);
+
+        return response()->json([
+            'message' => $stored['authenticity_note'],
+            'photo' => $photo,
+            'data' => $this->appendDuration($report),
+        ], 201);
     }
 
     private function appendDuration(Report $report): array

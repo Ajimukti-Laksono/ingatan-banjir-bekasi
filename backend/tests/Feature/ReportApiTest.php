@@ -157,4 +157,35 @@ class ReportApiTest extends TestCase
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['photos']);
     }
+
+    public function test_add_photo_endpoint_attaches_photo_with_authenticity_status(): void
+    {
+        Storage::fake('public');
+
+        $report = Report::create([
+            'latitude' => -6.29182,
+            'longitude' => 106.96345,
+            'address_label' => 'Perumahan Pondok Gede Permai, Jatiasih',
+            'depth_category' => 'waist',
+            'depth_cm_estimate' => 100,
+            'road_condition' => 'impassable',
+            'status' => 'active',
+            'verification' => 'moderator',
+            'confirmations_count' => 6,
+            'reported_at' => now(),
+        ]);
+
+        $pngBinary = base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+        );
+        $photo = UploadedFile::fake()->createWithContent('bukti.png', $pngBinary);
+
+        $response = $this->post("/api/reports/{$report->id}/photos", [
+            'photo' => $photo,
+        ], ['Accept' => 'application/json']);
+
+        $response->assertStatus(201)
+            ->assertJsonPath('photo.authenticity_status', 'no_exif')
+            ->assertJsonCount(1, 'data.photos');
+    }
 }

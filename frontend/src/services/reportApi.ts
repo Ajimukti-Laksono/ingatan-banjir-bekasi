@@ -178,3 +178,37 @@ export async function fetchSpotDetail(spotId: string): Promise<SpotDetail> {
   const json = (await response.json()) as { data: SpotDetail };
   return json.data;
 }
+
+export async function uploadReportPhoto(
+  reportId: string,
+  photo: File,
+): Promise<{ report: FloodReport; message: string }> {
+  const formData = new FormData();
+  formData.append('photo', photo);
+
+  const response = await fetch(`${API_URL}/api/reports/${reportId}/photos`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+    },
+    body: formData,
+  });
+
+  const json = (await response.json()) as {
+    data?: FloodReport;
+    message?: string;
+    errors?: Record<string, string[]>;
+  };
+
+  if (!response.ok || !json.data) {
+    const firstError = json.errors
+      ? Object.values(json.errors).flat()[0]
+      : undefined;
+    throw new Error(firstError || json.message || 'Gagal mengunggah foto.');
+  }
+
+  return {
+    report: json.data,
+    message: json.message || 'Bukti foto berhasil ditambahkan.',
+  };
+}

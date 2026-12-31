@@ -34,6 +34,7 @@ Route::post('/reports', [ReportController::class, 'store'])->middleware('throttl
 Route::get('/reports/{report}', [ReportController::class, 'show']);
 Route::post('/reports/{report}/confirm', [ReportController::class, 'confirm']);
 Route::post('/reports/{report}/recede', [ReportController::class, 'recede']);
+Route::post('/reports/{report}/photos', [ReportController::class, 'addPhoto'])->middleware('throttle:reports');
 
 Route::get('/spots', [SpotController::class, 'index']);
 Route::get('/spots/{spot}', [SpotController::class, 'show']);

@@ -24,12 +24,19 @@ export interface SpotSummary {
   max_depth_cm: number;
 }
 
+export type PhotoAuthenticityStatus =
+  | 'verified_camera'
+  | 'no_exif'
+  | 'suspected_edited';
+
 export interface ReportPhoto {
   id: string;
   report_id: string;
   url: string;
   width: number | null;
   height: number | null;
+  authenticity_status?: PhotoAuthenticityStatus;
+  authenticity_note?: string | null;
 }
 
 export interface FloodReport {

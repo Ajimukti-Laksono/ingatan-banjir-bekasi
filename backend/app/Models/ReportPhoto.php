@@ -17,6 +17,8 @@ class ReportPhoto extends Model
         'url',
         'width',
         'height',
+        'authenticity_status',
+        'authenticity_note',
         'created_at',
     ];
 

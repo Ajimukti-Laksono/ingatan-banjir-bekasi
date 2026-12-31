@@ -3,7 +3,8 @@ export async function compressImage(
   maxDimension = 1400,
   quality = 0.8,
 ): Promise<File> {
-  if (!file.type.startsWith('image/')) {
+  // Keep original file <= 2.5 MB so server can inspect camera EXIF before stripping
+  if (!file.type.startsWith('image/') || file.size <= 2.5 * 1024 * 1024) {
     return file;
   }
 

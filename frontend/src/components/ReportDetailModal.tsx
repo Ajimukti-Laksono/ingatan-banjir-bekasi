@@ -3,8 +3,13 @@ import {
   confirmReport,
   fetchSpotDetail,
   recedeReport,
+  uploadReportPhoto,
 } from '../services/reportApi';
-import type { FloodReport, SpotDetail } from '../types/report';
+import type {
+  FloodReport,
+  PhotoAuthenticityStatus,
+  SpotDetail,
+} from '../types/report';
 import {
   DEPTH_META,
   ROAD_CONDITION_META,
@@ -31,10 +36,29 @@ export default function ReportDetailModal({
 
   const [confirming, setConfirming] = useState(false);
   const [receding, setReceding] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [recedePhoto, setRecedePhoto] = useState<File | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  const AUTHENTICITY_META: Record<
+    PhotoAuthenticityStatus,
+    { label: string; badgeClass: string }
+  > = {
+    verified_camera: {
+      label: 'Asli (Metadata Kamera)',
+      badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    },
+    no_exif: {
+      label: 'Perlu Cek (Tanpa EXIF)',
+      badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    },
+    suspected_edited: {
+      label: 'Terindikasi Edit / AI',
+      badgeClass: 'bg-red-50 text-red-800 border-red-200',
+    },
+  };
 
   useEffect(() => {
     setReport(initialReport);
@@ -96,6 +120,29 @@ export default function ReportDetailModal({
       );
     } finally {
       setConfirming(false);
+    }
+  };
+
+  const handleAddProofPhoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingPhoto(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      const prepared = await compressImage(file);
+      const res = await uploadReportPhoto(report.id, prepared);
+      setReport(res.report);
+      onUpdated(res.report);
+      setFeedback(`Identifikasi foto: ${res.message}`);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Gagal mengunggah bukti foto.',
+      );
+    } finally {
+      setUploadingPhoto(false);
+      e.target.value = '';
     }
   };
 
@@ -214,25 +261,70 @@ export default function ReportDetailModal({
               </p>
             )}
 
-            {report.photos && report.photos.length > 0 && (
-              <div className="grid grid-cols-3 gap-2">
-                {report.photos.map((photo) => (
-                  <a
-                    key={photo.id}
-                    href={photo.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="block rounded-lg overflow-hidden border border-slate-200 aspect-video bg-slate-100"
-                  >
-                    <img
-                      src={photo.url}
-                      alt="Foto genangan"
-                      className="w-full h-full object-cover"
+            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold text-slate-800">
+                  Bukti Foto & Identifikasi Keaslian
+                </h3>
+                {(!report.photos || report.photos.length < 3) && (
+                  <label className="px-2.5 py-1 rounded-md border border-brand-teal/30 bg-teal-50/70 hover:bg-teal-100 text-[11px] font-semibold text-brand-teal cursor-pointer">
+                    {uploadingPhoto ? 'Memeriksa...' : '+ Tambah Bukti Foto'}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleAddProofPhoto}
+                      disabled={uploadingPhoto}
+                      className="hidden"
                     />
-                  </a>
-                ))}
+                  </label>
+                )}
               </div>
-            )}
+
+              {report.photos && report.photos.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {report.photos.map((photo) => {
+                    const authStatus = photo.authenticity_status ?? 'no_exif';
+                    const authMeta = AUTHENTICITY_META[authStatus];
+                    return (
+                      <div
+                        key={photo.id}
+                        className="rounded-lg border border-slate-200 overflow-hidden bg-slate-50 flex flex-col"
+                      >
+                        <a
+                          href={photo.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="block aspect-video bg-slate-100"
+                        >
+                          <img
+                            src={photo.url}
+                            alt="Bukti foto genangan"
+                            className="w-full h-full object-cover"
+                          />
+                        </a>
+                        <div className="p-2 space-y-1">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-semibold ${authMeta.badgeClass}`}
+                          >
+                            {authMeta.label}
+                          </span>
+                          {photo.authenticity_note && (
+                            <p className="text-[10px] text-slate-600 leading-snug">
+                              {photo.authenticity_note}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500">
+                  Belum ada bukti foto pada laporan ini. Unggah foto untuk
+                  pemeriksaan metadata keaslian otomatis.
+                </p>
+              )}
+            </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
               <span>Pelapor: {report.reporter_name || 'Warga (Anonim)'}</span>

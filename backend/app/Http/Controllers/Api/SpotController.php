@@ -48,7 +48,7 @@ class SpotController extends Controller
     public function show(Spot $spot): JsonResponse
     {
         $reports = $spot->reports()
-            ->with('photos:id,report_id,url,width,height')
+            ->with('photos:id,report_id,url,width,height,authenticity_status,authenticity_note')
             ->where('status', '!=', 'hidden')
             ->orderByDesc('reported_at')
             ->get();
