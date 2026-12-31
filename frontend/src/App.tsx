@@ -122,10 +122,19 @@ export default function App() {
         <div className="relative z-10 max-w-[1600px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <div className="group flex items-center gap-3">
             <div className="relative flex items-center justify-center w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0">
-              <span
+              <svg
                 aria-hidden="true"
-                className="absolute -bottom-1 w-7 h-7 rounded-full border-2 border-white/95 bg-white/15 animate-logo-splash pointer-events-none"
-              />
+                viewBox="0 0 24 32"
+                className="absolute -bottom-1.5 w-3.5 h-4.5 animate-logo-splash pointer-events-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]"
+              >
+                <path
+                  d="M12 2 C12 2 2 14.5 2 21 A10 10 0 0 0 22 21 C22 14.5 12 2 12 2 Z"
+                  fill="rgba(255,255,255,0.9)"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.5"
+                />
+                <circle cx="9" cy="20" r="2" fill="rgba(14,116,144,0.25)" />
+              </svg>
               <img
                 src="/logo-icon.png"
                 alt="Logo Ingatan Banjir Bekasi"
