@@ -51,12 +51,12 @@ export default function FloodMap({
   const selectedReport = reports.find((r) => r.id === selectedReportId);
 
   return (
-    <div className="relative w-full h-full min-h-[380px] rounded-xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+    <div className="relative w-full h-full min-h-[320px] rounded-xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
       <MapContainer
         center={BEKASI_CENTER}
         zoom={12}
         scrollWheelZoom
-        className="w-full h-full min-h-[380px] z-0"
+        className="w-full h-full min-h-[320px] z-0"
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

@@ -87,7 +87,7 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
             value={filters.query}
             onChange={(e) => onChange({ ...filters, query: e.target.value })}
             placeholder="Cari jalan atau wilayah Bekasi..."
-            className="flex-1 min-w-[200px] text-xs rounded-md border border-slate-300 px-3 py-1.5 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-teal"
+            className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px] text-xs rounded-md border border-slate-300 px-3 py-1.5 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-teal"
           />
         </div>
       </div>

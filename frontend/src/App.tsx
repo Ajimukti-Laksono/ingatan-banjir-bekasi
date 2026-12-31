@@ -119,9 +119,9 @@ export default function App() {
           />
         </svg>
 
-        <div className="relative z-10 max-w-[1600px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
-          <div className="group flex items-center gap-3">
-            <div className="relative flex items-center justify-center w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0">
+        <div className="relative z-10 max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="group flex items-center gap-2.5 sm:gap-3">
+            <div className="relative flex items-center justify-center w-11 h-11 sm:w-[52px] sm:h-[52px] shrink-0">
               <span
                 aria-hidden="true"
                 className="absolute bottom-0 w-5 h-5 rounded-full border-2 border-white/95 bg-white/20 animate-logo-splash pointer-events-none"
@@ -129,37 +129,37 @@ export default function App() {
               <img
                 src="/logo-icon.png"
                 alt="Logo Ingatan Banjir Bekasi"
-                className="w-12 h-12 sm:w-[52px] sm:h-[52px] object-contain animate-logo-drop drop-shadow-[0_2px_6px_rgba(15,76,92,0.28)] transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_12px_rgba(227,178,60,0.65)]"
+                className="w-11 h-11 sm:w-[52px] sm:h-[52px] object-contain animate-logo-drop drop-shadow-[0_2px_6px_rgba(15,76,92,0.28)] transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_12px_rgba(227,178,60,0.65)]"
               />
             </div>
-            <div>
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-brand-gold drop-shadow-[0_1px_1px_rgba(9,52,64,0.22)]">
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-xl font-bold tracking-tight text-brand-gold drop-shadow-[0_1px_1px_rgba(9,52,64,0.22)] truncate">
                 Ingatan Banjir Bekasi
               </h1>
-              <p className="text-xs font-medium text-[#0F4C5C]">
+              <p className="text-[11px] sm:text-xs font-medium text-[#0F4C5C] truncate">
                 Peta arsip genangan warga Kota & Kabupaten Bekasi
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2">
             <a
               href={getCsvExportUrl()}
-              className="hidden sm:inline-flex items-center rounded-lg border border-brand-teal/25 bg-white/90 hover:bg-slate-100 px-3 py-2 text-xs font-semibold text-brand-teal shadow-xs transition-colors"
+              className="inline-flex items-center rounded-lg border border-brand-teal/25 bg-white/90 hover:bg-slate-100 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold text-brand-teal shadow-xs transition-colors"
             >
               Unduh CSV
             </a>
             <button
               type="button"
               onClick={() => setShowAdminModal(true)}
-              className="inline-flex items-center rounded-lg border border-brand-teal/25 bg-white/90 hover:bg-slate-100 px-3 py-2 text-xs font-semibold text-brand-teal shadow-xs transition-colors"
+              className="inline-flex items-center rounded-lg border border-brand-teal/25 bg-white/90 hover:bg-slate-100 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold text-brand-teal shadow-xs transition-colors"
             >
               Moderator
             </button>
             <button
               type="button"
               onClick={() => setShowReportModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-gold hover:bg-brand-gold-light px-3.5 py-2 text-xs sm:text-sm font-semibold text-brand-teal-dark shadow-sm transition-colors"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-gold hover:bg-brand-gold-light px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-brand-teal-dark shadow-sm transition-colors"
             >
               + Laporkan Genangan
             </button>
@@ -182,8 +182,8 @@ export default function App() {
 
       <FilterBar filters={filters} onChange={setFilters} />
 
-      <main className="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex flex-col lg:flex-row gap-4 min-h-0">
-        <div className="flex-1 h-[420px] lg:h-full min-h-[380px]">
+      <main className="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex flex-col lg:flex-row gap-3 sm:gap-4 min-h-0">
+        <div className="w-full lg:flex-1 h-[340px] sm:h-[420px] lg:h-full min-h-[320px]">
           <FloodMap
             reports={reports}
             selectedReportId={selectedReportId}
@@ -192,9 +192,9 @@ export default function App() {
           />
         </div>
 
-        <div className="w-full lg:w-[400px] xl:w-[430px] h-[520px] lg:h-full shrink-0 flex flex-col gap-3 min-h-0">
+        <div className="w-full lg:w-[400px] xl:w-[430px] lg:h-full shrink-0 flex flex-col gap-3 min-h-0">
           <WeatherWidget />
-          <div className="flex-1 min-h-0">
+          <div className="max-h-[460px] lg:max-h-none lg:flex-1 min-h-0">
             <ReportListPanel
               reports={reports}
               loading={loading}
