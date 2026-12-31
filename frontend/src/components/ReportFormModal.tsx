@@ -150,7 +150,7 @@ export default function ReportFormModal({
       <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
         <div className="bg-brand-teal text-white px-5 py-3.5 border-b-2 border-brand-gold flex items-center justify-between">
           <div>
-            <h2 id="report-modal-title" className="text-base font-bold">
+            <h2 id="report-modal-title" className="font-display text-base font-bold">
               Laporkan Genangan Banjir
             </h2>
             <p className="text-xs text-brand-gold-light">
@@ -188,7 +188,7 @@ export default function ReportFormModal({
                 disabled={gpsLoading}
                 className="text-xs font-medium px-2.5 py-1 rounded-md bg-teal-50 text-brand-teal border border-teal-200 hover:bg-teal-100 disabled:opacity-60"
               >
-                {gpsLoading ? 'Mengambil GPS...' : '📍 Gunakan GPS Saya'}
+                {gpsLoading ? 'Mengambil GPS...' : 'Gunakan GPS Saya'}
               </button>
             </div>
 
@@ -202,7 +202,7 @@ export default function ReportFormModal({
             />
 
             <div className="flex items-center justify-between text-[11px] text-slate-500">
-              <span>
+              <span className="font-mono">
                 Koordinat: {latitude.toFixed(5)}, {longitude.toFixed(5)}
               </span>
               {gpsMessage && (

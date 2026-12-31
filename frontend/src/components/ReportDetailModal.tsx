@@ -135,12 +135,14 @@ export default function ReportDetailModal({
       <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
         <div className="bg-brand-teal text-white px-5 py-3.5 border-b-2 border-brand-gold flex items-start justify-between gap-3">
           <div>
-            <h2 id="detail-modal-title" className="text-base font-bold leading-snug">
+            <h2 id="detail-modal-title" className="font-display text-base font-bold leading-snug">
               {report.address_label || 'Detail Titik Genangan'}
             </h2>
             <p className="text-xs text-brand-gold-light">
               Dilaporkan {formatRelativeTime(report.reported_at)} ·{' '}
-              {report.latitude.toFixed(5)}, {report.longitude.toFixed(5)}
+              <span className="font-mono">
+                {report.latitude.toFixed(5)}, {report.longitude.toFixed(5)}
+              </span>
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -149,7 +151,7 @@ export default function ReportDetailModal({
               onClick={handleCopyLink}
               className="rounded-lg bg-white/15 hover:bg-white/25 px-2.5 py-1 text-xs font-medium text-white"
             >
-              {copied ? '✓ Tersalin' : 'Salin Tautan'}
+              {copied ? 'Tersalin' : 'Salin Tautan'}
             </button>
             <button
               type="button"
@@ -251,13 +253,13 @@ export default function ReportDetailModal({
               >
                 {confirming
                   ? 'Mengirim...'
-                  : `👍 Saya juga melihat ini (${report.confirmations_count})`}
+                  : `Saya juga melihat ini (${report.confirmations_count})`}
               </button>
 
               {report.status === 'active' && (
                 <>
                   <label className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-700 hover:bg-slate-100 cursor-pointer">
-                    {recedePhoto ? `📷 ${recedePhoto.name}` : '+ Foto Surut (opsional)'}
+                    {recedePhoto ? recedePhoto.name : '+ Foto Surut (opsional)'}
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
@@ -271,7 +273,7 @@ export default function ReportDetailModal({
                     disabled={receding}
                     className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold disabled:opacity-60"
                   >
-                    {receding ? 'Menyimpan...' : '✓ Tandai Sudah Surut'}
+                    {receding ? 'Menyimpan...' : 'Tandai Sudah Surut'}
                   </button>
                 </>
               )}

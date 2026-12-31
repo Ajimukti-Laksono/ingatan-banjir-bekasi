@@ -116,7 +116,7 @@ export default function AdminDashboardModal({
       <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
         <div className="bg-brand-teal text-white px-5 py-3.5 border-b-2 border-brand-gold flex items-center justify-between">
           <div>
-            <h2 id="admin-modal-title" className="text-base font-bold">
+            <h2 id="admin-modal-title" className="font-display text-base font-bold">
               Dashboard Admin & Moderator
             </h2>
             <p className="text-xs text-brand-gold-light">

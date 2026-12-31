@@ -27,7 +27,7 @@ export default function ReportListPanel({
     <aside className="flex flex-col bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden h-full">
       <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-slate-800">
+          <h2 className="font-display text-sm font-semibold text-slate-800">
             Daftar Laporan Genangan
           </h2>
           <p className="text-xs text-slate-500">
@@ -121,7 +121,7 @@ export default function ReportListPanel({
                   </span>
                   <div className="flex items-center gap-2">
                     {report.photos && report.photos.length > 0 && (
-                      <span>📷 {report.photos.length}</span>
+                      <span>{report.photos.length} foto</span>
                     )}
                     <span>{report.confirmations_count} konfirmasi</span>
                     <button

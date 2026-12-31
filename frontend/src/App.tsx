@@ -137,7 +137,7 @@ export default function App() {
               />
             </div>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-xl font-bold tracking-tight text-brand-gold drop-shadow-[0_1px_1px_rgba(9,52,64,0.22)] truncate">
+              <h1 className="font-display text-base sm:text-xl font-extrabold tracking-tight text-brand-gold drop-shadow-[0_1px_1px_rgba(9,52,64,0.22)] truncate">
                 Ingatan Banjir Bekasi
               </h1>
               <p className="text-[11px] sm:text-xs font-medium text-[#0F4C5C] truncate">
