@@ -93,6 +93,16 @@ export default function ReportDetailModal({
   const verification = VERIFICATION_META[report.verification];
   const durationText = formatDurationMinutes(report.duration_minutes);
   const avgDurationText = formatDurationMinutes(spot?.avg_duration_minutes);
+  const otherReportPhotos =
+    spot?.reports
+      .filter((item) => item.id !== report.id && item.photos && item.photos.length > 0)
+      .flatMap((item) =>
+        (item.photos ?? []).map((photo) => ({
+          photo,
+          reporterName: item.reporter_name || 'Warga (Anonim)',
+          reportedAt: item.reported_at,
+        })),
+      ) ?? [];
 
   const handleCopyLink = async () => {
     const shareUrl = `${window.location.origin}/?report=${report.id}`;
@@ -324,6 +334,49 @@ export default function ReportDetailModal({
                   pemeriksaan metadata keaslian otomatis.
                 </p>
               )}
+
+              {otherReportPhotos.length > 0 && (
+                <div className="pt-2.5 border-t border-slate-200 space-y-2">
+                  <p className="text-[11px] font-semibold text-slate-700">
+                    Foto dari Pelapor Lain di Titik Ini ({otherReportPhotos.length})
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {otherReportPhotos.map(({ photo, reporterName, reportedAt }) => {
+                      const authStatus = photo.authenticity_status ?? 'no_exif';
+                      const authMeta = AUTHENTICITY_META[authStatus];
+                      return (
+                        <div
+                          key={photo.id}
+                          className="rounded-lg border border-slate-200 overflow-hidden bg-slate-50 flex flex-col"
+                        >
+                          <a
+                            href={photo.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="block aspect-video bg-slate-100"
+                          >
+                            <img
+                              src={photo.url}
+                              alt={`Foto dari ${reporterName}`}
+                              className="w-full h-full object-cover"
+                            />
+                          </a>
+                          <div className="p-2 space-y-1">
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-semibold ${authMeta.badgeClass}`}
+                            >
+                              {authMeta.label}
+                            </span>
+                            <p className="text-[10px] text-slate-500">
+                              {reporterName} · {formatRelativeTime(reportedAt)}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -433,6 +486,25 @@ export default function ReportDetailModal({
                           </div>
                           {item.description && (
                             <p className="text-slate-600">{item.description}</p>
+                          )}
+                          {item.photos && item.photos.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {item.photos.map((photo) => (
+                                <a
+                                  key={photo.id}
+                                  href={photo.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="block w-14 h-10 rounded overflow-hidden border border-slate-200"
+                                >
+                                  <img
+                                    src={photo.url}
+                                    alt="Foto laporan"
+                                    className="w-full h-full object-cover"
+                                  />
+                                </a>
+                              ))}
+                            </div>
                           )}
                         </div>
                         <span className="text-[11px] text-slate-400 shrink-0">
