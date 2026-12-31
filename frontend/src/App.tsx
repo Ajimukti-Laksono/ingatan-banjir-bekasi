@@ -89,13 +89,26 @@ export default function App() {
     <div className="min-h-screen lg:h-screen flex flex-col bg-slate-100">
       <header className="bg-brand-teal text-white shadow-md border-b-4 border-brand-gold shrink-0">
         <div className="max-w-[1600px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
-          <div>
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight">
-              Ingatan Banjir Bekasi
-            </h1>
-            <p className="text-xs text-brand-gold-light">
-              Peta arsip genangan warga Kota & Kabupaten Bekasi
-            </p>
+          <div className="group flex items-center gap-3">
+            <div className="relative flex items-center justify-center w-11 h-11 rounded-xl bg-white/95 shadow-md ring-2 ring-brand-gold/70 transition-all duration-300 group-hover:scale-105 group-hover:ring-brand-gold group-hover:shadow-[0_0_16px_rgba(227,178,60,0.45)] shrink-0">
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 rounded-xl border-2 border-brand-gold/60 animate-logo-ripple pointer-events-none"
+              />
+              <img
+                src="/logo-icon.png"
+                alt="Logo Ingatan Banjir Bekasi"
+                className="w-8 h-8 object-contain animate-logo-float drop-shadow-sm"
+              />
+            </div>
+            <div>
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight">
+                Ingatan Banjir Bekasi
+              </h1>
+              <p className="text-xs text-brand-gold-light">
+                Peta arsip genangan warga Kota & Kabupaten Bekasi
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
