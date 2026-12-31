@@ -12,6 +12,7 @@ interface ReportListPanelProps {
   error: string | null;
   selectedReportId: string | null;
   onSelectReport: (report: FloodReport) => void;
+  onOpenDetail: (report: FloodReport) => void;
 }
 
 export default function ReportListPanel({
@@ -20,6 +21,7 @@ export default function ReportListPanel({
   error,
   selectedReportId,
   onSelectReport,
+  onOpenDetail,
 }: ReportListPanelProps) {
   return (
     <aside className="flex flex-col bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden h-full">
@@ -65,11 +67,10 @@ export default function ReportListPanel({
             const isSelected = report.id === selectedReportId;
 
             return (
-              <button
+              <div
                 key={report.id}
-                type="button"
                 onClick={() => onSelectReport(report)}
-                className={`w-full text-left p-3.5 transition-colors hover:bg-slate-50 focus:outline-none ${
+                className={`w-full text-left p-3.5 transition-colors hover:bg-slate-50 cursor-pointer ${
                   isSelected
                     ? 'bg-teal-50/70 border-l-4 border-l-brand-teal'
                     : ''
@@ -122,10 +123,20 @@ export default function ReportListPanel({
                     {report.photos && report.photos.length > 0 && (
                       <span>📷 {report.photos.length}</span>
                     )}
-                    <span>{report.confirmations_count} konfirmasi warga</span>
+                    <span>{report.confirmations_count} konfirmasi</span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenDetail(report);
+                      }}
+                      className="text-brand-teal font-semibold hover:underline"
+                    >
+                      Detail →
+                    </button>
                   </div>
                 </div>
-              </button>
+              </div>
             );
           })}
       </div>

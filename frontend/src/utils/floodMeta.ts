@@ -133,3 +133,13 @@ export function formatRelativeTime(isoString: string): string {
     year: 'numeric',
   });
 }
+
+export function formatDurationMinutes(
+  minutes: number | null | undefined,
+): string | null {
+  if (minutes === null || minutes === undefined) return null;
+  if (minutes < 60) return `${minutes} menit`;
+  const hours = Math.floor(minutes / 60);
+  const rem = minutes % 60;
+  return rem > 0 ? `${hours} jam ${rem} menit` : `${hours} jam`;
+}

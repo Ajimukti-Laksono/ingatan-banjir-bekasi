@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import FilterBar from './components/FilterBar';
 import FloodMap from './components/FloodMap';
+import ReportDetailModal from './components/ReportDetailModal';
 import ReportFormModal from './components/ReportFormModal';
 import ReportListPanel from './components/ReportListPanel';
-import { fetchReports } from './services/reportApi';
+import { fetchReportDetail, fetchReports } from './services/reportApi';
 import type { FloodReport, ReportFilters } from './types/report';
 
 export default function App() {
@@ -17,8 +18,39 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
+  const [detailReport, setDetailReport] = useState<FloodReport | null>(null);
   const [showReportModal, setShowReportModal] = useState(false);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const sharedReportId = params.get('report');
+    if (sharedReportId) {
+      fetchReportDetail(sharedReportId)
+        .then((report) => {
+          setDetailReport(report);
+          setSelectedReportId(report.id);
+        })
+        .catch(() => {
+          // Ignore invalid or hidden shared report ID
+        });
+    }
+  }, []);
+
+  const openReportDetail = (report: FloodReport) => {
+    setSelectedReportId(report.id);
+    setDetailReport(report);
+    const url = new URL(window.location.href);
+    url.searchParams.set('report', report.id);
+    window.history.replaceState({}, '', url.toString());
+  };
+
+  const closeReportDetail = () => {
+    setDetailReport(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('report');
+    window.history.replaceState({}, '', url.toString());
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -88,6 +120,7 @@ export default function App() {
             reports={reports}
             selectedReportId={selectedReportId}
             onSelectReport={(report) => setSelectedReportId(report.id)}
+            onOpenDetail={openReportDetail}
           />
         </div>
 
@@ -98,6 +131,7 @@ export default function App() {
             error={error}
             selectedReportId={selectedReportId}
             onSelectReport={(report) => setSelectedReportId(report.id)}
+            onOpenDetail={openReportDetail}
           />
         </div>
       </main>
@@ -116,6 +150,19 @@ export default function App() {
             setSelectedReportId(created.id);
             setSuccessBanner(
               'Laporan berhasil dikirim dan langsung tampil di peta dengan label "Belum terverifikasi".',
+            );
+          }}
+        />
+      )}
+
+      {detailReport && (
+        <ReportDetailModal
+          report={detailReport}
+          onClose={closeReportDetail}
+          onUpdated={(updated) => {
+            setDetailReport(updated);
+            setReports((prev) =>
+              prev.map((item) => (item.id === updated.id ? updated : item)),
             );
           }}
         />

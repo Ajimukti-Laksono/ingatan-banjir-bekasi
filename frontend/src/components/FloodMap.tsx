@@ -21,6 +21,7 @@ interface FloodMapProps {
   reports: FloodReport[];
   selectedReportId: string | null;
   onSelectReport: (report: FloodReport) => void;
+  onOpenDetail: (report: FloodReport) => void;
 }
 
 function MapFocusHandler({
@@ -45,6 +46,7 @@ export default function FloodMap({
   reports,
   selectedReportId,
   onSelectReport,
+  onOpenDetail,
 }: FloodMapProps) {
   const selectedReport = reports.find((r) => r.id === selectedReportId);
 
@@ -146,6 +148,14 @@ export default function FloodMap({
                     </span>
                     <span>{report.confirmations_count} konfirmasi</span>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onOpenDetail(report)}
+                    className="w-full mt-1 rounded-md bg-brand-teal hover:bg-brand-teal-dark text-white text-xs font-semibold py-1.5 px-2.5 transition-colors"
+                  >
+                    Lihat Detail & Riwayat Titik
+                  </button>
                 </div>
               </Popup>
             </CircleMarker>

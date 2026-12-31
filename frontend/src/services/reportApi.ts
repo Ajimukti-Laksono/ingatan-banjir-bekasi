@@ -1,4 +1,4 @@
-import type { FloodReport, ReportFilters } from '../types/report';
+import type { FloodReport, ReportFilters, SpotDetail } from '../types/report';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
@@ -95,5 +95,86 @@ export async function createReport(
     );
   }
 
+  return json.data;
+}
+
+function getDeviceId(): string {
+  const key = 'ibb_device_id';
+  let existing = window.localStorage.getItem(key);
+  if (!existing) {
+    existing =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    window.localStorage.setItem(key, existing);
+  }
+  return existing;
+}
+
+export async function fetchReportDetail(id: string): Promise<FloodReport> {
+  const response = await fetch(`${API_URL}/api/reports/${id}`);
+  if (!response.ok) {
+    throw new Error(`Laporan tidak ditemukan (HTTP ${response.status})`);
+  }
+  const json = (await response.json()) as { data: FloodReport };
+  return json.data;
+}
+
+export async function confirmReport(id: string): Promise<FloodReport> {
+  const response = await fetch(`${API_URL}/api/reports/${id}/confirm`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'X-Device-Id': getDeviceId(),
+    },
+  });
+
+  const json = (await response.json()) as {
+    data?: FloodReport;
+    message?: string;
+  };
+
+  if (!response.ok || !json.data) {
+    throw new Error(json.message || 'Gagal mengonfirmasi laporan.');
+  }
+
+  return json.data;
+}
+
+export async function recedeReport(
+  id: string,
+  photo?: File | null,
+): Promise<FloodReport> {
+  const formData = new FormData();
+  if (photo) {
+    formData.append('photo', photo);
+  }
+
+  const response = await fetch(`${API_URL}/api/reports/${id}/recede`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+    },
+    body: formData,
+  });
+
+  const json = (await response.json()) as {
+    data?: FloodReport;
+    message?: string;
+  };
+
+  if (!response.ok || !json.data) {
+    throw new Error(json.message || 'Gagal menandai sudah surut.');
+  }
+
+  return json.data;
+}
+
+export async function fetchSpotDetail(spotId: string): Promise<SpotDetail> {
+  const response = await fetch(`${API_URL}/api/spots/${spotId}`);
+  if (!response.ok) {
+    throw new Error(`Gagal memuat riwayat titik (HTTP ${response.status})`);
+  }
+  const json = (await response.json()) as { data: SpotDetail };
   return json.data;
 }

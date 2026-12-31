@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\SpotController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -27,3 +28,9 @@ Route::get('/health', function () {
 
 Route::get('/reports', [ReportController::class, 'index']);
 Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:reports');
+Route::get('/reports/{report}', [ReportController::class, 'show']);
+Route::post('/reports/{report}/confirm', [ReportController::class, 'confirm']);
+Route::post('/reports/{report}/recede', [ReportController::class, 'recede']);
+
+Route::get('/spots', [SpotController::class, 'index']);
+Route::get('/spots/{spot}', [SpotController::class, 'show']);

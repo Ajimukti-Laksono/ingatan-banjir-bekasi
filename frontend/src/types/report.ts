@@ -48,8 +48,18 @@ export interface FloodReport {
   confirmations_count: number;
   reported_at: string;
   receded_at: string | null;
+  duration_minutes?: number | null;
   spot?: SpotSummary | null;
   photos?: ReportPhoto[];
+}
+
+export interface SpotDetail extends SpotSummary {
+  avg_duration_minutes: number | null;
+  active_reports_count: number;
+  receded_reports_count: number;
+  first_reported_at: string | null;
+  last_reported_at: string | null;
+  reports: FloodReport[];
 }
 
 export interface ReportFilters {
