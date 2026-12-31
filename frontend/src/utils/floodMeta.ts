@@ -60,7 +60,7 @@ export const DEPTH_META: Record<DepthCategory, DepthMetaItem> = {
     shortLabel: '>100 cm',
     cm: 120,
     color: '#7F1D1D',
-    badgeClass: 'bg-rose-950 text-rose-100 border-rose-900',
+    badgeClass: 'bg-rose-100 text-rose-900 border-rose-300',
   },
 };
 
@@ -90,8 +90,8 @@ export const ROAD_CONDITION_META: Record<
     badgeClass: 'bg-red-50 text-red-700 border-red-200',
   },
   strong_current: {
-    label: 'Arus deras — berbahaya',
-    badgeClass: 'bg-rose-900 text-white border-rose-950',
+    label: 'Arus deras (berbahaya)',
+    badgeClass: 'bg-rose-100 text-rose-900 border-rose-300',
   },
 };
 

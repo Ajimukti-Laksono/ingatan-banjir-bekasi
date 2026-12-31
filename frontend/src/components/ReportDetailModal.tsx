@@ -310,7 +310,7 @@ export default function ReportDetailModal({
                   </div>
                   <div className="rounded-lg border border-slate-200 bg-white p-2.5">
                     <div className="text-base font-bold text-emerald-700">
-                      {avgDurationText || '—'}
+                      {avgDurationText || 'Belum ada'}
                     </div>
                     <div className="text-[11px] text-slate-500">
                       Rata-rata Surut

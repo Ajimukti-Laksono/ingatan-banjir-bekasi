@@ -77,10 +77,10 @@ export default function ReportListPanel({
                 }`}
               >
                 <div className="flex items-start justify-between gap-2 mb-1.5">
-                  <h3 className="text-sm font-semibold text-slate-900 leading-snug">
+                  <h3 className="font-display text-[13.5px] font-semibold text-slate-900 leading-snug">
                     {report.address_label || 'Titik Genangan Bekasi'}
                   </h3>
-                  <span className="text-[11px] text-slate-400 shrink-0">
+                  <span className="text-[11px] font-medium text-slate-400 shrink-0">
                     {formatRelativeTime(report.reported_at)}
                   </span>
                 </div>
@@ -130,9 +130,9 @@ export default function ReportListPanel({
                         e.stopPropagation();
                         onOpenDetail(report);
                       }}
-                      className="text-brand-teal font-semibold hover:underline"
+                      className="text-brand-teal font-semibold hover:text-brand-teal-dark hover:underline"
                     >
-                      Detail →
+                      Detail
                     </button>
                   </div>
                 </div>
