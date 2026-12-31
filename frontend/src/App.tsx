@@ -90,15 +90,15 @@ export default function App() {
       <header className="bg-brand-teal text-white shadow-md border-b-4 border-brand-gold shrink-0">
         <div className="max-w-[1600px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <div className="group flex items-center gap-3">
-            <div className="relative flex items-center justify-center w-11 h-11 shrink-0">
+            <div className="relative flex items-center justify-center w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0">
               <span
                 aria-hidden="true"
-                className="absolute inset-1 rounded-full border border-brand-gold/60 animate-logo-ripple pointer-events-none"
+                className="absolute bottom-0 w-9 h-2.5 rounded-full border-2 border-brand-gold/80 animate-logo-splash pointer-events-none"
               />
               <img
                 src="/logo-icon.png"
                 alt="Logo Ingatan Banjir Bekasi"
-                className="w-10 h-10 object-contain animate-logo-float drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)] transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_12px_rgba(227,178,60,0.65)]"
+                className="w-12 h-12 sm:w-[52px] sm:h-[52px] object-contain animate-logo-drop drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)] transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_12px_rgba(227,178,60,0.65)]"
               />
             </div>
             <div>
